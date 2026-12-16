@@ -8,6 +8,21 @@ const UI = {
     t.textContent = msg; t.classList.add('on');
     clearTimeout(this.tt); this.tt = setTimeout(() => t.classList.remove('on'), 2200);
   },
+  setBoardLoading(visible, message) {
+    const overlay = this.$('board-loading');
+
+    if (!overlay) return;
+
+    if (message) {
+        const label = overlay.querySelector(
+            '[data-loading-message]'
+        );
+
+        if (label) label.textContent = message;
+    }
+
+    overlay.hidden = !visible;
+},
   dialog(html, className = '') {
     const d = this.$('dlg');
     if (d.open) d.close();
