@@ -20,7 +20,7 @@
       <div class="progress"><i id="bar"></i></div>
       <span id="pct">0/0</span>
     </div>
-    <div id="board-wrap">
+    <div id="board-wrap" style="position:relative; flex:1; min-height:0; min-width:0; display:flex; overflow:hidden;">
       <canvas id="board"></canvas>
 
       <div id="board-loading" class="board-loading"
@@ -35,8 +35,15 @@
       </strong>
 
     <small>Загружаем изображение и создаём пазл</small>
+      </div>
     </div>
-  </div>
+    <div class="tools" aria-label="Управление пазлом">
+      <button id="b-orig" type="button">Показать оригинал</button>
+      <button id="b-mix" type="button">Перемешать</button>
+      <button id="b-hint" type="button">Подсказка</button>
+      <button id="b-save" type="button">Сохранить</button>
+      <button id="b-reset" type="button">Заново</button>
+    </div>
   </section>
   <aside id="info"></aside>
 </main>
