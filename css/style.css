@@ -161,3 +161,12 @@ dialog form { text-align: right; margin-top: 20px; }
 .fact h4 { margin: 4px 0; font-size: 15px; font-weight: 600; color: var(--text); }
 .fact p { margin: 0; }
 .fact.lock p { color: var(--mut); }
+
+/* Масштабирование интерфейса под 100% браузера */
+@media (min-width: 1126px) {
+    body {
+        width: 80vw;
+        height: 80vh;
+        zoom: 1.25;
+    }
+}
