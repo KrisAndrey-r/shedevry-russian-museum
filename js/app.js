@@ -34,16 +34,59 @@ const App = {
   },
 
   async open(p, n = this.level) {
-    if (this.P) this.P.save();
-    this.cur = p; this.level = n;
-    const img = await Art.load(p);
-    if (this.cur !== p) return;                                       // пользователь уже выбрал другую картину
-    this.P = new Puzzle(p, img, n);
-    this.P.emit = k => this.onEvent(k);
-    this.board.set(this.P);
-    UI.$('level').value = n;
-    this.refresh();
-  },
+    if (!p) return;
+
+    // Идентификатор текущего запроса загрузки
+    const requestId = (this.openRequestId || 0) + 1;
+    this.openRequestId = requestId;
+
+    // Показываем заставку
+    UI.setBoardLoading(true);
+
+    try {
+        if (this.P) this.P.save();
+
+        this.cur = p;
+        this.level = n;
+
+        // Загружаем изображение
+        const img = await Art.load(p);
+
+        // Проверяем, не выбрал ли пользователь другую картину
+        if (requestId !== this.openRequestId) return;
+
+        // Даём браузеру отобразить заставку
+        await new Promise(resolve =>
+            requestAnimationFrame(() =>
+                requestAnimationFrame(resolve)
+            )
+        );
+
+        if (requestId !== this.openRequestId) return;
+
+        // Создаём пазл
+        this.P = new Puzzle(p, img, n);
+        this.P.emit = k => this.onEvent(k);
+
+        // Подготавливаем игровое поле
+        this.board.set(this.P);
+
+        UI.$('level').value = n;
+
+        // Обновляем интерфейс
+        this.refresh();
+
+    } catch (error) {
+        console.error('Ошибка загрузки картины:', error);
+        UI.toast('Не удалось подготовить картину');
+
+    } finally {
+        // Скрываем заставку только для актуального запроса
+        if (requestId === this.openRequestId) {
+            UI.setBoardLoading(false);
+        }
+    }
+},
 
   refresh() {
     if (this.P.done) Store.set(`shedevry:won:${this.cur.id}:${this.level}`, 1);   // награда за уровень не отнимается
