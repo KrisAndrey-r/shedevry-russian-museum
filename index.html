@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шедевры Русского музея — Пазлы</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">ШЕДЕВРЫ<small>РУССКОГО МУЗЕЯ</small></div>
+  <nav><button id="b-help">Помощь</button> <button id="b-sound">Звук: вкл</button></nav>
+</header>
+<main>
+  <aside id="gallery"><h2>Галерея картин</h2><ul id="list"></ul></aside>
+  <section id="stage">
+    <div class="bar">
+      <label>Сложность <select id="level"></select></label>
+      <span id="timer">00:00</span>
+      <div class="progress"><i id="bar"></i></div>
+      <span id="pct">0/0</span>
+    </div>
+    <canvas id="board"></canvas>
+    <div class="tools">
+      <button id="b-orig">Показать оригинал</button>
+      <button id="b-mix">Перемешать</button>
+      <button id="b-hint">Подсказка</button>
+      <button id="b-save">Сохранить</button>
+      <button id="b-reset">Заново</button>
+    </div>
+  </section>
+  <aside id="info"></aside>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+<script src="js/store.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/puzzle.js"></script>
+<script src="js/board.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+<script>App.init();</script>
+</body>
+</html>
