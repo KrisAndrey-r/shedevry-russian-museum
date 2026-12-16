@@ -20,14 +20,23 @@
       <div class="progress"><i id="bar"></i></div>
       <span id="pct">0/0</span>
     </div>
-    <canvas id="board"></canvas>
-    <div class="tools">
-      <button id="b-orig">Показать оригинал</button>
-      <button id="b-mix">Перемешать</button>
-      <button id="b-hint">Подсказка</button>
-      <button id="b-save">Сохранить</button>
-      <button id="b-reset">Заново</button>
+    <div id="board-wrap">
+      <canvas id="board"></canvas>
+
+      <div id="board-loading" class="board-loading"
+       role="status" aria-live="polite" hidden>
+
+      <div class="loading-symbol">✦</div>
+
+      <div class="loading-spinner"></div>
+
+      <strong data-loading-message>
+        Подготавливаем картину...
+      </strong>
+
+    <small>Загружаем изображение и создаём пазл</small>
     </div>
+  </div>
   </section>
   <aside id="info"></aside>
 </main>
