@@ -147,14 +147,34 @@ dialog form { text-align: right; margin-top: 20px; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); padding: 8px 16px; background: var(--gold); color: #1a1409; border-radius: 6px; opacity: 0; pointer-events: none; transition: .25s; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
-@media (max-width: 900px) {
-  body { height: auto; min-height: 100vh; }
-  main { display: flex; flex-direction: column; }
-  #stage { height: 75vh; }
-  #list { display: flex; gap: 6px; overflow: auto; }
-  #list li { min-width: 210px; }
-  dialog { padding: 20px; }
-  .fact-detail-description { font-size: 15px; }
+@media (max-width: 1125px) {
+  body {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    zoom: 1;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  #stage {
+    height: 75vh;
+  }
+  #list {
+    display: flex;
+    gap: 6px;
+    overflow: auto;
+  }
+  #list li {
+    min-width: 210px;
+  }
+  dialog {
+    padding: 20px;
+  }
+  .fact-detail-description {
+    font-size: 15px;
+  }
 }
 .fact small { color: var(--gold); letter-spacing: 1px; }
 .fact.lock small { color: var(--mut); }
