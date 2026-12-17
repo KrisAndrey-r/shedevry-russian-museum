@@ -1,5 +1,13 @@
 :root { --bg: #14110f; --panel: #1d1915; --line: #3a3128; --gold: #c9a24a; --text: #e9e0d0; --mut: #9a8f7d; }
 * { box-sizing: border-box; margin: 0; }
+
+/* Единый стиль вертикальных и горизонтальных полос прокрутки */
+* { scrollbar-width: thin; scrollbar-color: #806437 #17130f; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: #17130f; border-radius: 8px; }
+*::-webkit-scrollbar-thumb { background: #806437; border: 2px solid #17130f; border-radius: 8px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+*::-webkit-scrollbar-corner { background: #17130f; }
 body { height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/1.5 Georgia, serif; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 8px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
 header nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
@@ -8,10 +16,15 @@ header nav { display: flex; align-items: center; justify-content: flex-end; gap:
 button, select { background: #2a231c; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
 button:hover, button.on { border-color: var(--gold); color: var(--gold); }
 
-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px minmax(0, 1fr) 280px; transition: grid-template-columns .22s ease; }
+main { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 230px minmax(0, 1fr) 280px; transition: grid-template-columns .22s ease; }
 main > * { min-height: 0; }
-aside { min-width: 0; background: var(--panel); padding: 14px; overflow: auto; transition: opacity .18s ease, padding .22s ease; }
-aside h2 { color: var(--gold); font-size: 15px; margin-bottom: 10px; }
+aside { min-width: 0; background: var(--panel); padding: 14px; overflow-y: auto; overflow-x: hidden; transition: opacity .18s ease, padding .22s ease; }
+aside h2 { color: var(--gold); font-size: 15px; margin-bottom: 0; }
+.panel-heading { position: sticky; top: -14px; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; margin: -2px 0 10px; padding: 2px 0; background: var(--panel); }
+.panel-heading h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel-toggle { display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; padding: 0; color: var(--mut); background: transparent; border: 1px solid transparent; border-radius: 6px; }
+.panel-toggle:hover, .panel-toggle:focus-visible { color: var(--gold); border-color: var(--line); outline: none; }
+.panel-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
 aside h3 { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); margin: 16px 0 6px; }
 .meta { color: var(--mut); margin-bottom: 8px; }
 .fact { padding: 8px 10px; margin-bottom: 6px; background: #261f18; border-left: 3px solid var(--gold); border-radius: 4px; }
@@ -80,27 +93,42 @@ dialog form { text-align: right; margin-top: 20px; }
   header nav { max-width: 70%; }
   main { display: flex; flex-direction: column; }
   #stage { height: 75vh; min-height: 420px; }
-  #list { display: flex; gap: 6px; overflow: auto; }
+  #gallery { max-height: 190px; }
+  #list { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
   #list li { min-width: 210px; }
-  main.hide-gallery #gallery, main.hide-info #info { display: none; }
+  main.hide-gallery #gallery, main.hide-info #info {
+    display: block; width: 100%; height: 42px; min-height: 42px; max-height: 42px;
+    flex: 0 0 42px; padding: 6px 10px; overflow: hidden;
+  }
+  main.hide-gallery #gallery .panel-heading,
+  main.hide-info #info .panel-heading { justify-content: flex-end; margin: 0; padding: 0; }
+  main.hide-gallery #gallery .panel-heading h2,
+  main.hide-info #info .panel-heading h2 { display: none; }
   dialog { padding: 20px; }
   .fact-detail-description { font-size: 15px; }
 }
 
-/* Скрытие боковых панелей: игровое поле занимает освободившееся место */
-main.hide-gallery { grid-template-columns: 0 minmax(0, 1fr) 280px; }
-main.hide-info { grid-template-columns: 230px minmax(0, 1fr) 0; }
-main.hide-gallery.hide-info { grid-template-columns: 0 minmax(0, 1fr) 0; }
+/* Боковые панели сворачиваются в узкие рейлы; стрелка остаётся доступной для возврата. */
+main.hide-gallery { grid-template-columns: 42px minmax(0, 1fr) 280px; }
+main.hide-info { grid-template-columns: 230px minmax(0, 1fr) 42px; }
+main.hide-gallery.hide-info { grid-template-columns: 42px minmax(0, 1fr) 42px; }
 main.hide-gallery #gallery, main.hide-info #info {
-  padding-left: 0;
-  padding-right: 0;
-  border: 0;
-  opacity: 0;
+  padding: 8px 6px;
   overflow: hidden;
-  pointer-events: none;
 }
-header nav button[aria-expanded="false"] { color: var(--gold); border-color: var(--gold); }
-header nav button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+main.hide-gallery #gallery .panel-heading,
+main.hide-info #info .panel-heading {
+  position: static;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+}
+main.hide-gallery #gallery .panel-heading h2,
+main.hide-info #info .panel-heading h2,
+main.hide-gallery #list,
+main.hide-info #info-content { display: none; }
+main.hide-gallery #gallery .panel-toggle svg { transform: rotate(180deg); }
+main.hide-info #info .panel-toggle svg { transform: rotate(180deg); }
 
 .fact small { color: var(--gold); letter-spacing: 1px; }
 .fact.lock small { color: var(--mut); }
