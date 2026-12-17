@@ -9,10 +9,18 @@
 <body>
 <header>
   <div class="logo">ШЕДЕВРЫ<small>РУССКОГО МУЗЕЯ</small></div>
-  <nav><button id="b-help">Помощь</button> <button id="b-sound">Звук: вкл</button></nav>
+  <nav aria-label="Основные действия">
+    <button id="b-toggle-gallery" type="button" aria-controls="gallery" aria-expanded="true">Скрыть галерею</button>
+    <button id="b-toggle-info" type="button" aria-controls="info" aria-expanded="true">Скрыть факты</button>
+    <button id="b-help" type="button">Помощь</button>
+    <button id="b-sound" type="button">Звук: вкл</button>
+  </nav>
 </header>
 <main>
-  <aside id="gallery"><h2>Галерея картин</h2><ul id="list"></ul></aside>
+  <aside id="gallery">
+    <h2>Галерея картин</h2>
+    <ul id="list"></ul>
+  </aside>
   <section id="stage">
     <div class="bar">
       <label>Сложность <select id="level"></select></label>
@@ -20,21 +28,13 @@
       <div class="progress"><i id="bar"></i></div>
       <span id="pct">0/0</span>
     </div>
-    <div id="board-wrap" style="position:relative; flex:1; min-height:0; min-width:0; display:flex; overflow:hidden;">
-      <canvas id="board"></canvas>
-
-      <div id="board-loading" class="board-loading"
-       role="status" aria-live="polite" hidden>
-
-      <div class="loading-symbol">✦</div>
-
-      <div class="loading-spinner"></div>
-
-      <strong data-loading-message>
-        Подготавливаем картину...
-      </strong>
-
-    <small>Загружаем изображение и создаём пазл</small>
+    <div id="board-wrap">
+      <canvas id="board" aria-label="Игровое поле пазла"></canvas>
+      <div id="board-loading" class="board-loading" role="status" aria-live="polite" hidden>
+        <div class="loading-symbol" aria-hidden="true">✦</div>
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <strong data-loading-message>Подготавливаем картину...</strong>
+        <small>Загружаем изображение и создаём пазл</small>
       </div>
     </div>
     <div class="tools" aria-label="Управление пазлом">
@@ -48,7 +48,7 @@
   <aside id="info"></aside>
 </main>
 <dialog id="dlg"></dialog>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="js/store.js"></script>
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>
