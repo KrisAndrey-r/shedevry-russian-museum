@@ -3,26 +3,21 @@ const UI = {
   sound: true,
   $: id => document.getElementById(id),
 
+  setBoardLoading(visible, message) {
+    const overlay = this.$('board-loading');
+    if (!overlay) return;
+    if (message) {
+      const label = overlay.querySelector('[data-loading-message]');
+      if (label) label.textContent = message;
+    }
+    overlay.hidden = !visible;
+  },
+
   toast(msg) {
     const t = this.$('toast');
     t.textContent = msg; t.classList.add('on');
     clearTimeout(this.tt); this.tt = setTimeout(() => t.classList.remove('on'), 2200);
   },
-  setBoardLoading(visible, message) {
-    const overlay = this.$('board-loading');
-
-    if (!overlay) return;
-
-    if (message) {
-        const label = overlay.querySelector(
-            '[data-loading-message]'
-        );
-
-        if (label) label.textContent = message;
-    }
-
-    overlay.hidden = !visible;
-},
   dialog(html, className = '') {
     const d = this.$('dlg');
     if (d.open) d.close();
@@ -71,47 +66,28 @@ const UI = {
     }
   },
 
-  gallery(currentId, onPick, currentImage = null) {
+  gallery(currentId, onPick, currentImage = null) {                 // левая панель; полные изображения не загружаются для всех карточек
     const ul = this.$('list');
     ul.innerHTML = '';
-
     for (const p of PAINTINGS) {
-        const li = document.createElement('li');
-        const pct = Store.get('shedevry:pct:' + p.id) || 0;
-
-        li.className = p.id === currentId ? 'on' : '';
-
-        li.innerHTML = `
-            <canvas width="64" height="44"></canvas>
-            <div>
-                <b>${p.title}</b>
-                <small>${p.author}, ${p.year}</small>
-            </div>
-            <i aria-hidden="true">
-                <span style="width:${pct}%"></span>
-            </i>
-        `;
-
-        // Создаём лёгкую заглушку вместо загрузки оригинала
-        const canvas = li.querySelector('canvas');
-        const ctx = canvas.getContext('2d');
-
-        const gradient = ctx.createLinearGradient(0, 0, 64, 44);
-        gradient.addColorStop(0, p.palette[0]);
-        gradient.addColorStop(1, p.palette[1]);
-
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, 64, 44);
-
-        // Показываем миниатюру только выбранной картины
-        if (p.id === currentId && currentImage) {
-            ctx.drawImage(currentImage, 0, 0, 64, 44);
-        }
-
-        li.onclick = () => onPick(p);
-        ul.append(li);
+      const li = document.createElement('li'), pct = Store.get('shedevry:pct:' + p.id) || 0;
+      li.className = p.id === currentId ? 'on' : '';
+      li.innerHTML = `<canvas width="64" height="44"></canvas><div><b>${p.title}</b><small>${p.author}, ${p.year}</small></div><i aria-hidden="true"><span style="width:${pct}%"></span></i>`;
+      const thumb = li.querySelector('canvas');
+      const ctx = thumb.getContext('2d');
+      const [a, b] = p.palette;
+      const gradient = ctx.createLinearGradient(0, 0, 64, 44);
+      gradient.addColorStop(0, a);
+      gradient.addColorStop(1, b);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 44);
+      if (p.id === currentId && currentImage) {
+        ctx.drawImage(currentImage, 0, 0, 64, 44);
+      }
+      li.onclick = () => onPick(p);
+      ul.append(li);
     }
-},
+  },
 
   fact: f => (typeof f === 'string' ? { title: '', desc: f } : f),
 
