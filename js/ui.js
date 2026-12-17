@@ -66,27 +66,40 @@ const UI = {
     }
   },
 
-  gallery(currentId, onPick, currentImage = null) {                 // левая панель; полные изображения не загружаются для всех карточек
+  gallery(currentId, onPick, currentImage = null) {                 // левая панель; карточки не зависят от загрузки пазла
     const ul = this.$('list');
-    ul.innerHTML = '';
+    if (!ul) return;
+    ul.replaceChildren();
+
     for (const p of PAINTINGS) {
-      const li = document.createElement('li'), pct = Store.get('shedevry:pct:' + p.id) || 0;
+      const li = document.createElement('li');
+      const pct = Store.get('shedevry:pct:' + p.id) || 0;
       li.className = p.id === currentId ? 'on' : '';
       li.innerHTML = `<canvas width="64" height="44"></canvas><div><b>${p.title}</b><small>${p.author}, ${p.year}</small></div><i aria-hidden="true"><span style="width:${pct}%"></span></i>`;
-      const thumb = li.querySelector('canvas');
-      const ctx = thumb.getContext('2d');
-      const [a, b] = p.palette;
-      const gradient = ctx.createLinearGradient(0, 0, 64, 44);
-      gradient.addColorStop(0, a);
-      gradient.addColorStop(1, b);
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 64, 44);
-      // Ранее открытые картины остаются в галерее как готовые миниатюры.
-      const preview = (p.id === currentId && currentImage) ? currentImage : Art.peek(p.id);
-      if (preview) {
-        ctx.drawImage(preview, 0, 0, 64, 44);
+
+      // Превью — необязательная часть карточки: ошибка canvas не должна скрыть остальные картины.
+      try {
+        const thumb = li.querySelector('canvas');
+        const ctx = thumb?.getContext('2d');
+        if (ctx) {
+          const [a, b] = p.palette || ['#40352a', '#18130f'];
+          const gradient = ctx.createLinearGradient(0, 0, 64, 44);
+          gradient.addColorStop(0, a);
+          gradient.addColorStop(1, b);
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, 64, 44);
+
+          const preview = (p.id === currentId && currentImage) ? currentImage : Art.peek(p.id);
+          if (preview) {
+            try { ctx.drawImage(preview, 0, 0, 64, 44); }
+            catch (error) { console.warn(`Не удалось отобразить миниатюру ${p.id}:`, error); }
+          }
+        }
+      } catch (error) {
+        console.warn(`Не удалось подготовить карточку ${p.id}:`, error);
       }
-      li.onclick = () => onPick(p);
+
+      li.addEventListener('click', () => onPick(p));
       ul.append(li);
     }
   },
@@ -111,7 +124,11 @@ const UI = {
     const heading = this.$('info-heading');
     const info = this.$('info-content');
     if (heading) heading.textContent = p.title;
-    info.innerHTML = `<p class="meta">${p.author} (${p.life})<br>${p.year}</p><p>${p.about}</p><h3>Интересные детали</h3>` + rows.join('');
+    if (!info) {
+      console.error('Не найден контейнер #info-content для панели фактов.');
+      return;
+    }
+    info.innerHTML = `<p class="meta">${p.author} (${p.life})<br>${p.year}</p><p>${p.about || 'Информация о картине пока не добавлена.'}</p><h3>Интересные детали</h3>` + rows.join('');
     info.querySelectorAll('[data-fact-index]').forEach(button => {
       button.addEventListener('click', () => this.factDialog(p, Number(button.dataset.factIndex)));
     });
