@@ -90,7 +90,7 @@ const App = {
 
   refresh() {
     if (this.P.done) Store.set(`shedevry:won:${this.cur.id}:${this.level}`, 1);   // награда за уровень не отнимается
-    UI.gallery(this.cur.id, p => this.open(p));
+    UI.gallery(this.cur.id, p => this.open(p), this.P?.img);
     UI.info(this.cur, this.level);
   },
 
