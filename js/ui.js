@@ -81,8 +81,10 @@ const UI = {
       gradient.addColorStop(1, b);
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, 64, 44);
-      if (p.id === currentId && currentImage) {
-        ctx.drawImage(currentImage, 0, 0, 64, 44);
+      // Ранее открытые картины остаются в галерее как готовые миниатюры.
+      const preview = (p.id === currentId && currentImage) ? currentImage : Art.peek(p.id);
+      if (preview) {
+        ctx.drawImage(preview, 0, 0, 64, 44);
       }
       li.onclick = () => onPick(p);
       ul.append(li);
@@ -106,8 +108,10 @@ const UI = {
         <span class="fact-open">Открыть подробнее <span aria-hidden="true">↗</span></span>
       </button>`;
     });
-    const info = this.$('info');
-    info.innerHTML = `<h2>${p.title}</h2><p class="meta">${p.author} (${p.life})<br>${p.year}</p><p>${p.about}</p><h3>Интересные детали</h3>` + rows.join('');
+    const heading = this.$('info-heading');
+    const info = this.$('info-content');
+    if (heading) heading.textContent = p.title;
+    info.innerHTML = `<p class="meta">${p.author} (${p.life})<br>${p.year}</p><p>${p.about}</p><h3>Интересные детали</h3>` + rows.join('');
     info.querySelectorAll('[data-fact-index]').forEach(button => {
       button.addEventListener('click', () => this.factDialog(p, Number(button.dataset.factIndex)));
     });
