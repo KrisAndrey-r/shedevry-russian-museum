@@ -140,8 +140,32 @@ class Puzzle {
     Store.set('shedevry:pct:' + this.p.id, this.pct());
   }
   restore(s) {
-    this.elapsed = s.t;
-    this.pieces = s.s.map(([id, x, y, g, l]) => Object.assign(this.all[id], { x, y, g, lock: !!l }));
+    // Старые или повреждённые записи localStorage не должны ломать открытие картины.
+    const rows = s?.s;
+    const valid = Array.isArray(rows) && rows.length === this.total &&
+      rows.every(row => Array.isArray(row) && row.length >= 5 &&
+        Number.isInteger(row[0]) && row[0] >= 0 && row[0] < this.total &&
+        Number.isFinite(row[1]) && Number.isFinite(row[2]) &&
+        Number.isInteger(row[3]) && row[3] >= 0 && row[3] < this.total &&
+        (row[4] === 0 || row[4] === 1 || row[4] === false || row[4] === true)) &&
+      new Set(rows.map(row => row[0])).size === this.total;
+
+    if (!valid) {
+      console.warn(`Повреждённое сохранение пазла ${this.p.id} (${this.n} деталей). Начинаем уровень заново.`);
+      Store.set(Puzzle.key(this.p.id, this.n), null);
+      this.pieces = this.all.slice();
+      this.all.forEach(piece => { piece.lock = false; });
+      this.elapsed = 0;
+      this.scatter();
+      this.count();
+      return false;
+    }
+
+    this.elapsed = Number.isFinite(s.t) && s.t >= 0 ? s.t : 0;
+    this.pieces = rows.map(([id, x, y, g, locked]) =>
+      Object.assign(this.all[id], { x, y, g, lock: !!locked })
+    );
     this.count();
+    return true;
   }
 }
