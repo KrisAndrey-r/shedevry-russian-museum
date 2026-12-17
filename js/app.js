@@ -3,7 +3,8 @@ const fmt = ms => { const s = Math.floor(ms / 1000); return String(Math.floor(s 
 const HELP = `<h2>Как играть</h2>
 <p>Перетаскивайте детали мышью или пальцем. Колесо мыши или щипок — приближение; перетаскивание пустого места (или правая кнопка) — сдвиг стола.</p>
 <p>Подходящие детали сцепляются друг с другом, а деталь на своём месте закрепляется в золотой рамке. «Подсказка» ставит одну деталь на место, «Показать оригинал» накладывает образец поверх рамки.</p>
-<p>По мере сборки справа открываются заголовки интересных фактов. Нажмите на заголовок, чтобы прочитать подробное описание в центральном окне. После полной сборки картины в этом же окне автоматически появится наградной факт. Прогресс сохраняется автоматически.</p>`;
+<p>По мере сборки справа открываются заголовки интересных фактов. Нажмите на заголовок, чтобы прочитать подробное описание в центральном окне. После полной сборки картины в этом же окне автоматически появится наградной факт. Прогресс сохраняется автоматически.</p>
+<p>Боковые панели галереи и фактов можно скрывать и возвращать кнопками в верхней части страницы.</p>`;
 
 const App = {
   level: 54, cur: null, P: null,
@@ -28,6 +29,28 @@ const App = {
     $('b-help').onclick = () => UI.dialog(HELP);
     $('b-sound').onclick = e => { UI.sound = !UI.sound; e.currentTarget.textContent = 'Звук: ' + (UI.sound ? 'вкл' : 'выкл'); };
 
+    // Скрытие боковых панелей с сохранением выбора пользователя.
+    const main = document.querySelector('main');
+    const panelControls = [
+      { key: 'gallery', button: $('b-toggle-gallery'), title: 'галерею' },
+      { key: 'info', button: $('b-toggle-info'), title: 'факты' }
+    ];
+    for (const control of panelControls) {
+      const storageKey = `shedevry:panel:${control.key}`;
+      const visible = Store.get(storageKey) !== false;
+      const apply = state => {
+        main.classList.toggle(`hide-${control.key}`, !state);
+        control.button.textContent = `${state ? 'Скрыть' : 'Показать'} ${control.title}`;
+        control.button.setAttribute('aria-expanded', String(state));
+        Store.set(storageKey, state);
+      };
+      apply(visible);
+      control.button.addEventListener('click', () => {
+        const currentlyVisible = !main.classList.contains(`hide-${control.key}`);
+        apply(!currentlyVisible);
+      });
+    }
+
     setInterval(() => this.P && this.P.save(), 10000);                // автосохранение
     addEventListener('beforeunload', () => this.P && this.P.save());
     this.open(PAINTINGS[0]);
@@ -35,58 +58,34 @@ const App = {
 
   async open(p, n = this.level) {
     if (!p) return;
-
-    // Идентификатор текущего запроса загрузки
     const requestId = (this.openRequestId || 0) + 1;
     this.openRequestId = requestId;
 
-    // Показываем заставку
+    if (this.P) this.P.save();
+    this.cur = p;
+    this.level = n;
     UI.setBoardLoading(true);
 
     try {
-        if (this.P) this.P.save();
+      const img = await Art.load(p);
+      if (requestId !== this.openRequestId) return;
 
-        this.cur = p;
-        this.level = n;
+      // Даём браузеру отрисовать заставку до подготовки фрагментов.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (requestId !== this.openRequestId) return;
 
-        // Загружаем изображение
-        const img = await Art.load(p);
-
-        // Проверяем, не выбрал ли пользователь другую картину
-        if (requestId !== this.openRequestId) return;
-
-        // Даём браузеру отобразить заставку
-        await new Promise(resolve =>
-            requestAnimationFrame(() =>
-                requestAnimationFrame(resolve)
-            )
-        );
-
-        if (requestId !== this.openRequestId) return;
-
-        // Создаём пазл
-        this.P = new Puzzle(p, img, n);
-        this.P.emit = k => this.onEvent(k);
-
-        // Подготавливаем игровое поле
-        this.board.set(this.P);
-
-        UI.$('level').value = n;
-
-        // Обновляем интерфейс
-        this.refresh();
-
+      this.P = new Puzzle(p, img, n);
+      this.P.emit = k => this.onEvent(k);
+      this.board.set(this.P);
+      UI.$('level').value = n;
+      this.refresh();
     } catch (error) {
-        console.error('Ошибка загрузки картины:', error);
-        UI.toast('Не удалось подготовить картину');
-
+      console.error('Ошибка открытия картины:', error);
+      UI.toast('Не удалось открыть картину');
     } finally {
-        // Скрываем заставку только для актуального запроса
-        if (requestId === this.openRequestId) {
-            UI.setBoardLoading(false);
-        }
+      if (requestId === this.openRequestId) UI.setBoardLoading(false);
     }
-},
+  },
 
   refresh() {
     if (this.P.done) Store.set(`shedevry:won:${this.cur.id}:${this.level}`, 1);   // награда за уровень не отнимается
