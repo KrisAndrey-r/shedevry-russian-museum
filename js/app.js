@@ -56,20 +56,32 @@ const App = {
 
     setInterval(() => this.P && this.P.save(), 10000);                // автосохранение
     addEventListener('beforeunload', () => this.P && this.P.save());
-    this.open(PAINTINGS[0]);
+
+    // Панели наполняются сразу, не ожидая загрузки изображения и построения пазла.
+    this.cur = PAINTINGS[0] || null;
+    if (this.cur) {
+      UI.gallery(this.cur.id, p => this.open(p));
+      UI.info(this.cur, this.level);
+      this.open(this.cur);
+    }
   },
 
   async open(p, n = this.level) {
     if (!p) return;
     const requestId = (this.openRequestId || 0) + 1;
     this.openRequestId = requestId;
+    const previous = { cur: this.cur, level: this.level, P: this.P };
 
-    if (this.P) this.P.save();
-    this.cur = p;
-    this.level = n;
     UI.setBoardLoading(true);
-
     try {
+      // Ошибка при сохранении старого прогресса не должна блокировать выбор новой картины.
+      try { if (this.P) this.P.save(); }
+      catch (saveError) { console.warn('Не удалось сохранить предыдущий пазл:', saveError); }
+
+      this.level = n;
+      UI.gallery(p.id, item => this.open(item), Art.peek(p.id));
+      UI.info(p, n);
+
       const img = await Art.load(p);
       if (requestId !== this.openRequestId) return;
 
@@ -77,14 +89,32 @@ const App = {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (requestId !== this.openRequestId) return;
 
-      this.P = new Puzzle(p, img, n);
-      this.P.emit = k => this.onEvent(k);
+      const nextPuzzle = new Puzzle(p, img, n);
+      nextPuzzle.emit = k => this.onEvent(k);
+      this.P = nextPuzzle;
+      this.cur = p;
       this.board.set(this.P);
       UI.$('level').value = n;
+      this.lt = this.ls = null;
       this.refresh();
+      this.tick(this.P);
     } catch (error) {
       console.error('Ошибка открытия картины:', error);
-      UI.toast('Не удалось открыть картину');
+      if (requestId === this.openRequestId) {
+        // Если новая картина не подготовилась, сохраняем предыдущую игру и её интерфейс.
+        this.cur = previous.cur;
+        this.level = previous.level;
+        this.P = previous.P;
+        if (this.P && this.cur) this.refresh();
+        else if (this.cur) {
+          UI.gallery(this.cur.id, item => this.open(item), Art.peek(this.cur.id));
+          UI.info(this.cur, this.level);
+        } else {
+          UI.gallery(p.id, item => this.open(item), Art.peek(p.id));
+          UI.info(p, n);
+        }
+        UI.toast(`Не удалось открыть картину: ${error?.message || 'неизвестная ошибка'}`);
+      }
     } finally {
       if (requestId === this.openRequestId) UI.setBoardLoading(false);
     }
@@ -115,4 +145,3 @@ const App = {
     if (this.ls !== s) { this.ls = s; UI.$('pct').textContent = s; UI.$('bar').style.width = P.pct() + '%'; }
   }
 };
-
