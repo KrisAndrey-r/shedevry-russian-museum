@@ -4,7 +4,7 @@ const HELP = `<h2>Как играть</h2>
 <p>Перетаскивайте детали мышью или пальцем. Колесо мыши или щипок — приближение; перетаскивание пустого места (или правая кнопка) — сдвиг стола.</p>
 <p>Подходящие детали сцепляются друг с другом, а деталь на своём месте закрепляется в золотой рамке. «Подсказка» ставит одну деталь на место, «Показать оригинал» накладывает образец поверх рамки.</p>
 <p>По мере сборки справа открываются заголовки интересных фактов. Нажмите на заголовок, чтобы прочитать подробное описание в центральном окне. После полной сборки картины в этом же окне автоматически появится наградной факт. Прогресс сохраняется автоматически.</p>
-<p>Боковые панели галереи и фактов можно скрывать и возвращать кнопками в верхней части страницы.</p>`;
+<p>Боковые панели галереи и фактов можно сворачивать и возвращать кнопками-стрелками в заголовках самих панелей.</p>`;
 
 const App = {
   level: 54, cur: null, P: null,
@@ -40,8 +40,11 @@ const App = {
       const visible = Store.get(storageKey) !== false;
       const apply = state => {
         main.classList.toggle(`hide-${control.key}`, !state);
-        control.button.textContent = `${state ? 'Скрыть' : 'Показать'} ${control.title}`;
         control.button.setAttribute('aria-expanded', String(state));
+        const action = state ? 'Свернуть' : 'Развернуть';
+        const label = control.key === 'gallery' ? 'галерею' : 'панель фактов';
+        control.button.setAttribute('aria-label', `${action} ${label}`);
+        control.button.title = `${action} ${label}`;
         Store.set(storageKey, state);
       };
       apply(visible);
@@ -112,3 +115,4 @@ const App = {
     if (this.ls !== s) { this.ls = s; UI.$('pct').textContent = s; UI.$('bar').style.width = P.pct() + '%'; }
   }
 };
+
