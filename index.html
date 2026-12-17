@@ -10,15 +10,20 @@
 <header>
   <div class="logo">ШЕДЕВРЫ<small>РУССКОГО МУЗЕЯ</small></div>
   <nav aria-label="Основные действия">
-    <button id="b-toggle-gallery" type="button" aria-controls="gallery" aria-expanded="true">Скрыть галерею</button>
-    <button id="b-toggle-info" type="button" aria-controls="info" aria-expanded="true">Скрыть факты</button>
     <button id="b-help" type="button">Помощь</button>
     <button id="b-sound" type="button">Звук: вкл</button>
   </nav>
 </header>
 <main>
-  <aside id="gallery">
-    <h2>Галерея картин</h2>
+  <aside id="gallery" class="side-panel gallery-panel">
+    <div class="panel-heading">
+      <h2>Галерея картин</h2>
+      <button id="b-toggle-gallery" class="panel-toggle" type="button"
+              aria-controls="gallery" aria-expanded="true"
+              aria-label="Свернуть галерею" title="Свернуть галерею">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+    </div>
     <ul id="list"></ul>
   </aside>
   <section id="stage">
@@ -45,7 +50,17 @@
       <button id="b-reset" type="button">Заново</button>
     </div>
   </section>
-  <aside id="info"></aside>
+  <aside id="info" class="side-panel info-panel">
+    <div class="panel-heading">
+      <h2 id="info-heading">Информация о картине</h2>
+      <button id="b-toggle-info" class="panel-toggle" type="button"
+              aria-controls="info" aria-expanded="true"
+              aria-label="Свернуть панель фактов" title="Свернуть панель фактов">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div id="info-content"></div>
+  </aside>
 </main>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -59,3 +74,4 @@
 <script>App.init();</script>
 </body>
 </html>
+
