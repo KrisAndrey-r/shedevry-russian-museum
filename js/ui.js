@@ -71,18 +71,47 @@ const UI = {
     }
   },
 
-  gallery(currentId, onPick) {                                        // левая панель
+  gallery(currentId, onPick, currentImage = null) {
     const ul = this.$('list');
     ul.innerHTML = '';
+
     for (const p of PAINTINGS) {
-      const li = document.createElement('li'), pct = Store.get('shedevry:pct:' + p.id) || 0;
-      li.className = p.id === currentId ? 'on' : '';
-      li.innerHTML = `<canvas width="64" height="44"></canvas><div><b>${p.title}</b><small>${p.author}, ${p.year}</small></div><i aria-hidden="true"><span style="width:${pct}%"></span></i>`;
-      Art.load(p).then(img => li.querySelector('canvas').getContext('2d').drawImage(img, 0, 0, 64, 44));
-      li.onclick = () => onPick(p);
-      ul.append(li);
+        const li = document.createElement('li');
+        const pct = Store.get('shedevry:pct:' + p.id) || 0;
+
+        li.className = p.id === currentId ? 'on' : '';
+
+        li.innerHTML = `
+            <canvas width="64" height="44"></canvas>
+            <div>
+                <b>${p.title}</b>
+                <small>${p.author}, ${p.year}</small>
+            </div>
+            <i aria-hidden="true">
+                <span style="width:${pct}%"></span>
+            </i>
+        `;
+
+        // Создаём лёгкую заглушку вместо загрузки оригинала
+        const canvas = li.querySelector('canvas');
+        const ctx = canvas.getContext('2d');
+
+        const gradient = ctx.createLinearGradient(0, 0, 64, 44);
+        gradient.addColorStop(0, p.palette[0]);
+        gradient.addColorStop(1, p.palette[1]);
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 64, 44);
+
+        // Показываем миниатюру только выбранной картины
+        if (p.id === currentId && currentImage) {
+            ctx.drawImage(currentImage, 0, 0, 64, 44);
+        }
+
+        li.onclick = () => onPick(p);
+        ul.append(li);
     }
-  },
+},
 
   fact: f => (typeof f === 'string' ? { title: '', desc: f } : f),
 
